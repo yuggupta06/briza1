@@ -23,6 +23,7 @@ import type {
     IncomingCallEvent,
     CallStateEvent,
 } from "@/types/calling";
+import { useCallRingtone } from "../hooks/calling/useCallRingtone";
 
 interface CallContextValue {
     call: CallRecord | null;
@@ -41,9 +42,6 @@ interface CallContextValue {
 }
 
 const CallContext = createContext<CallContextValue | null>(null);
-
-
-
 
 
 interface CallProviderProps {
@@ -123,6 +121,9 @@ export function CallProvider({
 
     const actionInProgressRef = useRef(false);
 
+    // Hook for ringtones for calls
+    const { startRingtone, stopRingtone } = useCallRingtone();
+
     const updateCall = useCallback(
         (nextCall: CallRecord | null) => {
             callRef.current = nextCall;
@@ -167,9 +168,10 @@ export function CallProvider({
             }
 
             updateIncomingCall(event);
+            startRingtone("incoming");
             setCallError(null);
         });
-    }, [userId, subscribe, updateIncomingCall]);
+    }, [userId, subscribe, updateIncomingCall, startRingtone]);
 
     // --------------------------------------------------
     // 3. Call lifecycle updates
@@ -190,6 +192,7 @@ export function CallProvider({
                 }
 
                 if (TERMINAL_STATUSES.has(event.status)) {
+                    stopRingtone();
                     updateCall(null);
                     updateIncomingCall(null);
                     setCallError(null);
@@ -214,17 +217,13 @@ export function CallProvider({
                     TERMINAL_STATUSES.has(event.status) ||
                     event.status === "accepted"
                 ) {
+                    stopRingtone()
                     updateIncomingCall(null);
                     setCallError(null);
                 }
             }
         });
-    }, [
-        userId,
-        subscribe,
-        updateCall,
-        updateIncomingCall,
-    ]);
+    }, [userId, subscribe, updateCall, updateIncomingCall, stopRingtone]);
 
 
     // --------------------------------------------------
@@ -306,6 +305,7 @@ export function CallProvider({
             actionInProgressRef.current = true;
             setIsStartingCall(true);
             setCallError(null);
+            startRingtone("outgoing");
 
             try {
                 const response = await axios.post(
@@ -324,6 +324,7 @@ export function CallProvider({
 
                 return createdCall;
             } catch (error) {
+                stopRingtone();
                 const message = getErrorMessage(error);
                 setCallError(message);
                 throw error;
@@ -332,7 +333,7 @@ export function CallProvider({
                 setIsStartingCall(false);
             }
         },
-        [userId, updateCall]
+        [userId, startRingtone, updateCall, stopRingtone]
     );
 
     // --------------------------------------------------

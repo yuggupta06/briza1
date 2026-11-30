@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -12,6 +13,8 @@ interface UsePeerConnectionOptions {
   iceServers?: RTCIceServer[];
 }
 
+type CameraFacingMode = "user" | "environment";
+
 const DEFAULT_ICE_SERVERS: RTCIceServer[] = [
   {
     urls: "stun:stun.l.google.com:19302",
@@ -25,6 +28,9 @@ export function usePeerConnection({
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const mediaPromiseRef = useRef<Promise<MediaStream> | null>(null);
+
+  const cameraFacingModeRef = useRef<CameraFacingMode>("user");
+  const cameraSwitchInProgressRef = useRef(false);
 
   const [peerConnection, setPeerConnection] =
     useState<RTCPeerConnection | null>(null);
@@ -43,6 +49,12 @@ export function usePeerConnection({
 
   const [mediaError, setMediaError] =
     useState<string | null>(null);
+
+  const [cameraFacingMode, setCameraFacingMode] =
+    useState<CameraFacingMode>("user");
+
+  const [isSwitchingCamera, setIsSwitchingCamera] =
+    useState(false);
 
   const createPeerConnection = useCallback(() => {
     if (peerConnectionRef.current) {
@@ -124,17 +136,21 @@ export function usePeerConnection({
 
         stream = await navigator.mediaDevices.getUserMedia({
           audio: true,
-          video: callType === "video",
+          video:
+            callType === "video"
+              ? {
+                facingMode: {
+                  ideal: "user",
+                },
+              }
+              : false,
         });
 
-        // The call may have ended while the browser was
-        // waiting for the user's media permission.
         if (
           peerConnectionRef.current !== pc ||
           pc.signalingState === "closed"
         ) {
           stream.getTracks().forEach((track) => track.stop());
-
           throw new Error("The call connection was closed.");
         }
 
@@ -144,6 +160,17 @@ export function usePeerConnection({
 
         localStreamRef.current = stream;
         setLocalStream(stream);
+
+        const initialFacingMode =
+          stream.getVideoTracks()[0]?.getSettings().facingMode;
+
+        if (
+          initialFacingMode === "user" ||
+          initialFacingMode === "environment"
+        ) {
+          cameraFacingModeRef.current = initialFacingMode;
+          setCameraFacingMode(initialFacingMode);
+        }
 
         return stream;
       } catch (error) {
@@ -157,7 +184,6 @@ export function usePeerConnection({
             : "Unable to access your microphone or camera.";
 
         setMediaError(message);
-
         throw error;
       }
     })();
@@ -167,23 +193,136 @@ export function usePeerConnection({
     try {
       return await mediaPromise;
     } finally {
-      // Do not clear a newer request if this request
-      // was invalidated and another one has started.
       if (mediaPromiseRef.current === mediaPromise) {
         mediaPromiseRef.current = null;
       }
     }
   }, [callType, createPeerConnection]);
 
+  const switchCamera = useCallback(async (): Promise<CameraFacingMode> => {
+    if (callType !== "video") {
+      throw new Error("Camera switching is only available during video calls.");
+    }
+
+    if (cameraSwitchInProgressRef.current) {
+      return cameraFacingModeRef.current;
+    }
+
+    const pc = peerConnectionRef.current;
+    const currentStream = localStreamRef.current;
+
+    if (!pc || !currentStream || pc.signalingState === "closed") {
+      throw new Error("The camera is not ready yet.");
+    }
+
+    const oldTrack = currentStream.getVideoTracks()[0];
+
+    if (!oldTrack) {
+      throw new Error("No active camera track was found.");
+    }
+
+    const sender = pc
+      .getSenders()
+      .find((item) => item.track?.kind === "video");
+
+    if (!sender) {
+      throw new Error("The video connection is not ready.");
+    }
+
+    const nextFacingMode: CameraFacingMode =
+      cameraFacingModeRef.current === "user"
+        ? "environment"
+        : "user";
+
+    let replacementStream: MediaStream | null = null;
+
+    cameraSwitchInProgressRef.current = true;
+    setIsSwitchingCamera(true);
+    setMediaError(null);
+
+    try {
+      replacementStream =
+        await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: {
+              exact: nextFacingMode,
+            },
+          },
+        });
+
+      const newTrack = replacementStream.getVideoTracks()[0];
+
+      if (!newTrack) {
+        throw new Error("The selected camera could not be started.");
+      }
+
+      // The call may have ended while camera permission was pending.
+      if (
+        peerConnectionRef.current !== pc ||
+        localStreamRef.current !== currentStream ||
+        (pc.signalingState as string) === "closed"
+      ) {
+        throw new Error("The call connection was closed.");
+      }
+
+      // Preserve the camera's current enabled/disabled state.
+      newTrack.enabled = oldTrack.enabled;
+
+      await sender.replaceTrack(newTrack);
+
+      // Check again in case the call ended during replaceTrack().
+      if (
+        peerConnectionRef.current !== pc ||
+        localStreamRef.current !== currentStream ||
+        (pc.signalingState as string) === "closed"
+      ) {
+        throw new Error("The call connection was closed.");
+      }
+
+      const updatedStream = new MediaStream([
+        ...currentStream.getAudioTracks(),
+        newTrack,
+      ]);
+
+      localStreamRef.current = updatedStream;
+      setLocalStream(updatedStream);
+
+      cameraFacingModeRef.current = nextFacingMode;
+      setCameraFacingMode(nextFacingMode);
+
+      // Stop the previous camera only after the replacement succeeds.
+      oldTrack.stop();
+
+      return nextFacingMode;
+    } catch (error) {
+      replacementStream?.getTracks().forEach((track) => {
+        track.stop();
+      });
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to switch cameras.";
+
+      setMediaError(message);
+      throw error;
+    } finally {
+      cameraSwitchInProgressRef.current = false;
+      setIsSwitchingCamera(false);
+    }
+  }, [callType]);
+
   const closePeerConnection = useCallback(() => {
     const pc = peerConnectionRef.current;
     const stream = localStreamRef.current;
 
-    // Clear refs before closing so pending async work
-    // can identify that this connection is no longer active.
     peerConnectionRef.current = null;
     localStreamRef.current = null;
     mediaPromiseRef.current = null;
+
+    cameraFacingModeRef.current = "user";
+    cameraSwitchInProgressRef.current = false;
 
     if (pc) {
       pc.ontrack = null;
@@ -210,6 +349,8 @@ export function usePeerConnection({
     setConnectionState("closed");
     setIceConnectionState("closed");
     setMediaError(null);
+    setCameraFacingMode("user");
+    setIsSwitchingCamera(false);
   }, []);
 
   const toggleMicrophone = useCallback((): boolean => {
@@ -290,11 +431,15 @@ export function usePeerConnection({
 
     mediaError,
 
+    cameraFacingMode,
+    isSwitchingCamera,
+
     createPeerConnection,
     startLocalMedia,
     closePeerConnection,
 
     toggleMicrophone,
     toggleCamera,
+    switchCamera,
   };
 }

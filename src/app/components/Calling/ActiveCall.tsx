@@ -18,6 +18,7 @@ import {
   PhoneOff,
   Wifi,
   AlertCircle,
+  RefreshCw
 } from "lucide-react";
 
 import { usePeerConnection } from "@/app/hooks/calling/usePeerConnection";
@@ -78,6 +79,8 @@ export default function ActiveCall({
     closePeerConnection,
     toggleMicrophone,
     toggleCamera,
+    switchCamera,
+    isSwitchingCamera,
   } = usePeerConnection({
     callType: call.callType,
   });
@@ -169,7 +172,7 @@ export default function ActiveCall({
     video.srcObject = localStream;
 
     if (localStream) {
-      void video.play().catch(() => {});
+      void video.play().catch(() => { });
     }
 
     return () => {
@@ -189,7 +192,7 @@ export default function ActiveCall({
     video.srcObject = remoteStream;
 
     if (remoteStream) {
-      void video.play().catch(() => {});
+      void video.play().catch(() => { });
     }
 
     return () => {
@@ -230,7 +233,7 @@ export default function ActiveCall({
           credentials: "include",
           keepalive: true,
           body: JSON.stringify({ action: "end" }),
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       // Release local media resources immediately.
@@ -328,6 +331,19 @@ export default function ActiveCall({
 
   const error = mediaError || signalingError || callError;
 
+  // Camera Switch handler
+  const handleCameraSwitch = async () => {
+    try {
+      setCallError(null);
+      await switchCamera();
+    } catch (error) {
+      setCallError(
+        error instanceof Error
+          ? error.message
+          : "Unable to switch cameras."
+      );
+    }
+  };
   // --------------------------------------------------
   // 10. UI
   // --------------------------------------------------
@@ -466,11 +482,10 @@ export default function ActiveCall({
                 ? "Mute microphone"
                 : "Unmute microphone"
             }
-            className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 ${
-              isMicEnabled
+            className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 ${isMicEnabled
                 ? "bg-neutral-800 hover:bg-neutral-700"
                 : "bg-white text-neutral-950 hover:bg-neutral-200"
-            }`}
+              }`}
           >
             {isMicEnabled ? (
               <Mic size={22} />
@@ -490,17 +505,31 @@ export default function ActiveCall({
                   ? "Turn camera off"
                   : "Turn camera on"
               }
-              className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 ${
-                isCameraEnabled
+              className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 ${isCameraEnabled
                   ? "bg-neutral-800 hover:bg-neutral-700"
                   : "bg-white text-neutral-950 hover:bg-neutral-200"
-              }`}
+                }`}
             >
               {isCameraEnabled ? (
                 <Video size={22} />
               ) : (
                 <VideoOff size={22} />
               )}
+            </button>
+          )}
+          {call.callType === "video" && (
+            <button
+              type="button"
+              onClick={() => void handleCameraSwitch()}
+              disabled={!localStream || isEnding || isSwitchingCamera}
+              aria-label="Switch camera"
+              title="Switch camera"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-800 transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16"
+            >
+              <RefreshCw
+                size={22}
+                className={isSwitchingCamera ? "animate-spin" : ""}
+              />
             </button>
           )}
 
