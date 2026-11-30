@@ -21,6 +21,8 @@ import {
     Send,
     Trash2,
     X,
+    Phone,
+    Video,
 } from "lucide-react";
 
 import { Avatar } from "@/app/components/ui/avatar";
@@ -31,6 +33,7 @@ import MessageBubble from "./MessageBubble";
 import { useConversationMessages } from "@/app/hooks/messaging/useConversationMessages";
 import { useReadReceipts } from "@/app/hooks/messaging/useReadReceipts";
 import { useRealtime } from "@/app/providers/RealtimeProvider";
+import { useCallManager } from "@/app/providers/CallProvider";
 
 import { sendMessage } from "@/backend/lib/messaging/api";
 import { uploadMessageMedia } from "@/backend/lib/messaging/uploadMessageMedia";
@@ -94,6 +97,37 @@ function ChatWindow({
 
     const { subscribeToConversation } = useRealtime();
 
+    // Calling state and actions
+    const {
+        startCall,
+        call,
+        incomingCall,
+        isStartingCall,
+        callError,
+    } = useCallManager();
+
+    const isCallDisabled =
+        isStartingCall ||
+        !!call ||
+        !!incomingCall;
+
+    const handleStartCall = useCallback(
+        async (callType: "audio" | "video") => {
+            if (isCallDisabled) return;
+
+            try {
+                await startCall(conversationId, callType);
+            } catch (error) {
+                console.error("Failed to start call:", error);
+            }
+        },
+        [
+            conversationId,
+            isCallDisabled,
+            startCall,
+        ]
+    );
+
     const [lastReadSeq, setLastReadSeq] = useState(
         conversation.otherParticipantLastReadSeq ?? 0
     );
@@ -115,7 +149,11 @@ function ChatWindow({
         [conversationId, onUnreadCountChange]
     );
 
-    const { markVisible, markAllRead, flushPendingRead } = useReadReceipts({
+    const {
+        markVisible,
+        markAllRead,
+        flushPendingRead,
+    } = useReadReceipts({
         conversationId,
         initialLastReadSeq,
         onReadStateChange: handleReadStateChange,
@@ -137,8 +175,6 @@ function ChatWindow({
     const loadingNewerRef = useRef(false);
     const previousConversationIdRef = useRef(conversationId);
 
-
-
     // Reply state
     const [replyingTo, setReplyingTo] =
         useState<MessagingMessage | null>(null);
@@ -153,10 +189,10 @@ function ChatWindow({
         handleCancelSelection,
     } = useSelectionMessage(conversationId);
 
-    // For opening one single three dot menu options
+    // Single three-dot menu state
     const [openMenuMessageId, setOpenMenuMessageId] =
         useState<string | null>(null);
-    
+
     // Stable callbacks for memoized MessageBubble components.
     const handleReply = useCallback(
         (message: MessagingMessage) => {
@@ -199,13 +235,13 @@ function ChatWindow({
             handleCancelSelection();
         },
     });
+
     // Handle back navigation
     const handleBack = useCallback(() => {
-        // Start the pending read request before unmounting ChatWindow.
         void flushPendingRead();
-
         onBack();
     }, [flushPendingRead, onBack]);
+
     // Reset conversation-specific UI when switching conversations.
     useEffect(() => {
         if (previousConversationIdRef.current === conversationId) {
@@ -702,7 +738,10 @@ function ChatWindow({
             {isSelectionMode ? (
                 <div className="flex items-center justify-between px-3 py-3">
                     <div className="flex items-center gap-3">
-                        <button onClick={handleCancelSelection}>
+                        <button
+                            type="button"
+                            onClick={handleCancelSelection}
+                        >
                             <X />
                         </button>
 
@@ -710,6 +749,7 @@ function ChatWindow({
                     </div>
 
                     <button
+                        type="button"
                         onClick={handleDeleteClick}
                         disabled={selectedMessageIds.size === 0}
                     >
@@ -717,7 +757,7 @@ function ChatWindow({
                     </button>
                 </div>
             ) : (
-                <header className="relative z-10 flex shrink-0 items-center gap-3 border-b border-outline-variant px-4 py-3">
+                <header className="relative z-10 flex shrink-0 items-center gap-3 border-b border-outline-variant px-3 py-3 sm:px-4">
                     <button
                         type="button"
                         onClick={handleBack}
@@ -733,7 +773,7 @@ function ChatWindow({
                         size={42}
                     />
 
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                         <h2 className="truncate text-sm font-semibold text-on-surface">
                             {participant.username}
                         </h2>
@@ -742,7 +782,49 @@ function ChatWindow({
                             Conversation
                         </p>
                     </div>
+
+                    {/* Calling buttons */}
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                        <button
+                            type="button"
+                            onClick={() => void handleStartCall("audio")}
+                            disabled={isCallDisabled}
+                            aria-label="Start audio call"
+                            title="Audio call"
+                            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            {isStartingCall ? (
+                                <Loader2
+                                    size={19}
+                                    className="animate-spin"
+                                />
+                            ) : (
+                                <Phone size={19} />
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => void handleStartCall("video")}
+                            disabled={isCallDisabled}
+                            aria-label="Start video call"
+                            title="Video call"
+                            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <Video size={20} />
+                        </button>
+                    </div>
                 </header>
+            )}
+
+            {/* Call error */}
+            {callError && !call && !incomingCall && (
+                <p
+                    role="alert"
+                    className="shrink-0 border-b border-outline-variant px-4 py-2 text-xs text-error"
+                >
+                    {callError}
+                </p>
             )}
 
             {/* Messages area */}
@@ -834,7 +916,9 @@ function ChatWindow({
                                         isMenuOpen={openMenuMessageId === message._id}
                                         onMenuToggle={() =>
                                             setOpenMenuMessageId((current) =>
-                                                current === message._id ? null : message._id
+                                                current === message._id
+                                                    ? null
+                                                    : message._id
                                             )
                                         }
                                         onMenuClose={() => setOpenMenuMessageId(null)}
@@ -897,7 +981,9 @@ function ChatWindow({
                                     disabled={isDeleting}
                                     className="rounded-xl bg-error px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
                                 >
-                                    {isDeleting ? "Deleting..." : "Delete for everyone"}
+                                    {isDeleting
+                                        ? "Deleting..."
+                                        : "Delete for everyone"}
                                 </button>
                             )}
 

@@ -5,12 +5,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthUser } from "@/backend/lib/auth/getAuthUser";
 import { Connect } from "@/backend/lib/dbConnect";
 import { withErrorHandler } from "@/backend/lib/errors/withErrorHandler";
-import "@/backend/models/user";
 import {
     decodeCursor,
     encodeCursor,
-} from "@/backend/lib/validations/cursor";
+} from "@/backend/lib/validations/cursor-validation";
 import Notification from "@/backend/models/notification";
+import "@/backend/models/user";
 const PAGE_SIZE = 7;
 
 export const GET = withErrorHandler(async (request: NextRequest) => {

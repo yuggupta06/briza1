@@ -4,7 +4,7 @@ import { withErrorHandler } from "@/backend/lib/errors/withErrorHandler";
 import {
   decodeCursor,
   encodeCursor,
-} from "@/backend/lib/validations/cursor";
+} from "@/backend/lib/validations/cursor-validation";
 import {
   isValidObjectId,
   toObjectId,

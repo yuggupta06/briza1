@@ -16,6 +16,12 @@ import type { MessagingMessage } from "@/types/messaging-ui";
 import { pusherClient } from "@/backend/lib/pusher-client";
 import { NotificationType } from "@/types/notification";
 
+import type {
+  IncomingCallEvent,
+  CallStateEvent,
+  CallSignalEvent,
+} from "@/types/calling";
+
 type MessageEventPayload = {
   conversationId: string;
   message: MessagingMessage;
@@ -55,6 +61,8 @@ type MessagesDeletedInboxPayload = {
   previewChanged: boolean;
 };
 
+
+
 type RealtimeEvents = {
   // User channel events
   "new-notification": {
@@ -81,6 +89,11 @@ type RealtimeEvents = {
 
   "messages-read": MessagesReadPayload;
   "messages-deleted": MessagesDeletedPayload;
+
+  // Calling events
+  "incoming-call": IncomingCallEvent;
+  "call-state": CallStateEvent;
+  "call-signal": CallSignalEvent;
 };
 
 type EventName = keyof RealtimeEvents;
@@ -92,7 +105,10 @@ type UserEventName =
   | "messages-deleted-inbox"
   | "new-comment"
   | "new-reply"
-  | "new-post";
+  | "new-post"
+  | "incoming-call"
+  | "call-state"
+  | "call-signal";
 
 type PostEventName = "new-comment" | "new-reply";
 
@@ -137,6 +153,9 @@ const EVENT_NAMES: EventName[] = [
   "messages-read",
   "messages-deleted",
   "messages-deleted-inbox",
+  "incoming-call",
+  "call-state",
+  "call-signal",
 ];
 
 type Props = {
