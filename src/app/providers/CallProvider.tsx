@@ -182,6 +182,10 @@ export function CallProvider({
         if (!userId) return;
 
         return subscribe("call-state", (event: CallStateEvent) => {
+            // Stop ringing on BOTH participants' devices when the call connects.
+            if (event.status === "accepted") {
+                stopRingtone();
+            }
             const currentCall = callRef.current;
             const pendingIncoming = incomingCallRef.current;
 
@@ -225,6 +229,11 @@ export function CallProvider({
         });
     }, [userId, subscribe, updateCall, updateIncomingCall, stopRingtone]);
 
+    useEffect(() => {
+        if (call?.status === "accepted") {
+            stopRingtone();
+        }
+    }, [call?.status, stopRingtone]);
 
     // --------------------------------------------------
     // 4. Recover call state after refresh
@@ -357,6 +366,7 @@ export function CallProvider({
             );
 
             const acceptedCall: CallRecord = response.data.call;
+            stopRingtone();
 
             updateCall(acceptedCall);
             updateIncomingCall(null);
@@ -366,7 +376,7 @@ export function CallProvider({
         } finally {
             actionInProgressRef.current = false;
         }
-    }, [updateCall, updateIncomingCall]);
+    }, [stopRingtone, updateCall, updateIncomingCall]);
 
     // --------------------------------------------------
     // 7. Reject incoming call
@@ -386,7 +396,7 @@ export function CallProvider({
                 { action: "reject" },
                 { withCredentials: true }
             );
-
+            stopRingtone();
             updateIncomingCall(null);
         } catch (error) {
             setCallError(getErrorMessage(error));
@@ -394,7 +404,7 @@ export function CallProvider({
         } finally {
             actionInProgressRef.current = false;
         }
-    }, [updateIncomingCall]);
+    }, [stopRingtone, updateIncomingCall]);
 
     // --------------------------------------------------
     // 8. Cancel outgoing call
@@ -417,7 +427,7 @@ export function CallProvider({
                 { action: "cancel" },
                 { withCredentials: true }
             );
-
+            stopRingtone()
             updateCall(null);
         } catch (error) {
             setCallError(getErrorMessage(error));
@@ -425,17 +435,19 @@ export function CallProvider({
         } finally {
             actionInProgressRef.current = false;
         }
-    }, [updateCall]);
+    }, [stopRingtone, updateCall]);
 
     // --------------------------------------------------
     // 9. Call ended
     // --------------------------------------------------
 
     const handleCallEnded = useCallback(() => {
+        stopRingtone();
+
         updateCall(null);
         updateIncomingCall(null);
         setCallError(null);
-    }, [updateCall, updateIncomingCall]);
+    }, [updateCall, updateIncomingCall, stopRingtone]);
 
     return (
         <CallContext.Provider

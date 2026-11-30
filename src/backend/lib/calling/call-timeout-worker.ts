@@ -1,6 +1,3 @@
-
-
-
 import Call from "@/backend/models/call";
 import { Connect } from "@/backend/lib/dbConnect";
 import { markCallMissed } from "@/backend/lib/calling/call-lifecycle";
