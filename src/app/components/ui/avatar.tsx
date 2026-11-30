@@ -12,7 +12,7 @@ interface AvatarProps {
 export function Avatar({ src, alt, size, className, imageClassName }: AvatarProps) {
   return (
     <div
-      className={cn('shrink-0 overflow-hidden rounded-full bg-surface-container', className)}
+      className={cn('shrink-0 overflow-hidden rounded-full bg-surface-container cursor-pointer', className)}
       style={{ width: size, height: size }}
     >
       <Image

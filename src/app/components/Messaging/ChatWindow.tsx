@@ -45,6 +45,7 @@ import type {
 
 import { useSelectionMessage } from "@/app/hooks/messaging/useMessageSelection";
 import { useMessageDeletion } from "@/app/hooks/messaging/useMessageDeletion";
+import Link from "next/link";
 
 interface ChatWindowProps {
     conversation: ConversationInboxItem;
@@ -767,21 +768,27 @@ function ChatWindow({
                         <ArrowLeft size={20} />
                     </button>
 
-                    <Avatar
-                        src={participant.imageUrl}
-                        alt={participant.username}
-                        size={42}
-                    />
+                    <Link
+                        href={`/profile/${participant.username}`}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg transition hover:opacity-80"
+                        aria-label={`View ${participant.username}'s profile`}
+                    >
+                        <Avatar
+                            src={participant.imageUrl}
+                            alt={participant.username}
+                            size={42}
+                        />
 
-                    <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-sm font-semibold text-on-surface">
-                            {participant.username}
-                        </h2>
+                        <div className="min-w-0 flex-1">
+                            <h2 className="truncate text-sm font-semibold text-on-surface decoration-white underline-offset-4 hover:underline">
+                                {participant.username}
+                            </h2>
 
-                        <p className="text-xs text-on-surface-variant">
-                            Conversation
-                        </p>
-                    </div>
+                            <p className="text-xs text-on-surface-variant">
+                                Conversation
+                            </p>
+                        </div>
+                    </Link>
 
                     {/* Calling buttons */}
                     <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -791,13 +798,10 @@ function ChatWindow({
                             disabled={isCallDisabled}
                             aria-label="Start audio call"
                             title="Audio call"
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             {isStartingCall ? (
-                                <Loader2
-                                    size={19}
-                                    className="animate-spin"
-                                />
+                                <Loader2 size={19} className="animate-spin" />
                             ) : (
                                 <Phone size={19} />
                             )}
@@ -809,7 +813,7 @@ function ChatWindow({
                             disabled={isCallDisabled}
                             aria-label="Start video call"
                             title="Video call"
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <Video size={20} />
                         </button>
@@ -969,7 +973,7 @@ function ChatWindow({
                                 type="button"
                                 onClick={handleDeleteForMe}
                                 disabled={isDeleting}
-                                className="rounded-xl bg-surface-container px-4 py-3 text-sm font-medium disabled:opacity-50"
+                                className="rounded-xl bg-surface-container px-4 py-3 text-sm font-medium disabled:opacity-50 cursor-pointer"
                             >
                                 {isDeleting ? "Deleting..." : "Delete for me"}
                             </button>
@@ -979,7 +983,7 @@ function ChatWindow({
                                     type="button"
                                     onClick={handleDeleteForEveryone}
                                     disabled={isDeleting}
-                                    className="rounded-xl bg-error px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
+                                    className="rounded-xl bg-error px-4 py-3 text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
                                 >
                                     {isDeleting
                                         ? "Deleting..."
@@ -1075,7 +1079,7 @@ function ChatWindow({
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isSending}
                             aria-label="Attach images or videos"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                         >
                             <ImagePlus size={20} />
                         </button>
@@ -1107,7 +1111,7 @@ function ChatWindow({
                                 isSending
                             }
                             aria-label="Send message"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                         >
                             {isSending ? (
                                 <Loader2 size={19} className="animate-spin" />

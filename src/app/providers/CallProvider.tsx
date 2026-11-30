@@ -478,7 +478,7 @@ export function CallProvider({
                             />
                         ) : (
                             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950">
-                                <Phone className="h-8 w-8 text-purple-600" />
+                                <Phone className="h-8 w-8 text-purple-600 cursor-pointer" />
                             </div>
                         )}
 
@@ -505,7 +505,7 @@ export function CallProvider({
                                 className="flex h-14 w-14 items-center justify-center rounded-full bg-red-500 text-white transition hover:bg-red-600"
                                 aria-label="Reject call"
                             >
-                                <PhoneOff className="h-6 w-6" />
+                                <PhoneOff className="h-6 w-6 cursor-pointer" />
                             </button>
 
                             <button
@@ -516,7 +516,7 @@ export function CallProvider({
                                 className="flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white transition hover:bg-green-600"
                                 aria-label="Accept call"
                             >
-                                <Phone className="h-6 w-6" />
+                                <Phone className="h-6 w-6 cursor-pointer" />
                             </button>
                         </div>
                     </div>
@@ -528,7 +528,7 @@ export function CallProvider({
                 <div className="fixed inset-0 z-105 flex items-center justify-center bg-black/70 p-4">
                     <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-zinc-900">
                         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950">
-                            <Phone className="h-7 w-7 animate-pulse text-purple-600" />
+                            <Phone className="h-7 w-7 animate-pulse text-purple-600 cursor-pointer" />
                         </div>
 
                         <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">
