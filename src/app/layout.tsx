@@ -6,8 +6,8 @@ import './globals.css'
 
 import { MobileNav } from '@/app/components/Navbars/mobile-nav'
 import { SideNav } from '@/app/components/Navbars/side-nav'
-import { BrizaRealtimeProvider } from './providers/BrizaRealtimeProvider'
 import RealtimeNotificationToast from './components/Notifications/RealtimeNotificationToast'
+import { BrizaRealtimeProvider } from './providers/BrizaRealtimeProvider'
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -22,26 +22,52 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Briza — Curated Visual Exhibition',
+  metadataBase: new URL('https://briza.yuggupta.space'),
+
+  title: {
+    default: 'Briza — Connect. Share. Explore.',
+    template: '%s | Briza',
+  },
+
   description:
-    'Briza is a curated visual exhibition for photographers, architects, and visual artists to share and discover striking work.',
-  generator: 'v0.app',
+    'Briza is a social media platform to share photos and videos, connect with people, discover content, and communicate through real-time messaging and calls.',
+
+  applicationName: 'Briza',
+  generator: 'Next.js',
+
+  openGraph: {
+    title: 'Briza — Connect. Share. Explore.',
+    description:
+      'Your space to connect with the world. Share moments, discover content, and connect with people on Briza.',
+    url: '/',
+    siteName: 'Briza',
+    images: [
+      {
+        url: '/images/briza_preview_image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Briza — Connect. Share. Explore.',
+      },
+    ],
+    locale: 'en_US',
+    type: 'website',
+  },
+
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Briza — Connect. Share. Explore.',
+    description:
+      'Your space to connect with the world. Share moments and connect with people on Briza.',
+    images: ['/images/briza_preview_image.png'],
+  },
+
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
+        url: '/images/briza_logo.png',
+        type: 'image/png',
       },
     ],
-    apple: '/apple-icon.png',
   },
 }
 
@@ -80,11 +106,11 @@ export default function RootLayout({
         <div className="flex min-h-screen w-full justify-center">
           <SideNav />
 
-         <div className="flex min-h-0 min-w-0 flex-1 justify-center overflow-hidden md:pl-64">
-          <BrizaRealtimeProvider>
-          <RealtimeNotificationToast />
-            {children}
-          </BrizaRealtimeProvider>
+          <div className="flex min-h-0 min-w-0 flex-1 justify-center overflow-hidden md:pl-64">
+            <BrizaRealtimeProvider>
+              <RealtimeNotificationToast />
+              {children}
+            </BrizaRealtimeProvider>
           </div>
 
           <MobileNav />

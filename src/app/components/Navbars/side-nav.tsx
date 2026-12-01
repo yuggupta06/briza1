@@ -33,7 +33,7 @@ export function SideNav() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant/40 bg-surface-container-high text-primary shadow-sm">
            
             <Image
-              src="/images/Briza logo.png"
+              src="/images/briza_logo.png"
               alt="Briza"
               width={40}
               height={40}
