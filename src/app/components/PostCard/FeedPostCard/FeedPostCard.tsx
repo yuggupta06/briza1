@@ -3,6 +3,7 @@
 
 import {
   Bookmark,
+  BookmarkCheck,
   Heart,
   MessageCircle,
   Share2,
@@ -34,31 +35,38 @@ import PostTimestamp from "../PostTimestamp";
 import PostActionMenu from "./PostActionMenu";
 import ProfileHoverTrigger from "@/app/components/User/ProfileHoverTrigger";
 
-function FeedPostCard({ post }: { post: PostType }) {
-  const [saved, setSaved] = useState(false);
+export function FeedPostCard({ post }: { post: PostType }) {
+
   const [commentsOpen, setCommentsOpen] = useState(false);
 
   const {
+    //like values
+    isLiking,
     liked,
     likeCount,
+    likeError,
+    handleLike,
+    // Comment values
     commentCount,
     comments,
     commentText,
     commentsLoading,
     isLoadingMore,
     isSubmittingComment,
-    isLiking,
     hasMoreComments,
     commentsError,
-    likeError,
     submitError,
     setCommentText,
     setSubmitError,
     fetchComments,
     loadMoreComments,
     submitComment,
-    handleLike,
     handleCommentDeleted,
+    // Saved reel values
+    saved,
+    isSaving,
+  
+    handleSave,
   } = usePostInteractions({ post });
 
   const {
@@ -69,6 +77,7 @@ function FeedPostCard({ post }: { post: PostType }) {
     isLiking,
     handleLike,
   });
+
 
   const sharePost = useSharePost({
     postId: post._id,
@@ -161,7 +170,7 @@ function FeedPostCard({ post }: { post: PostType }) {
           <PostActionMenu
             postId={post._id}
             saved={saved}
-            onToggleSave={() => setSaved((value) => !value)}
+            onToggleSave={() => void handleSave()}
             isOwner={false}
           />
         </div>
@@ -234,7 +243,7 @@ function FeedPostCard({ post }: { post: PostType }) {
               disabled={isLiking}
               aria-label={liked ? "Unlike post" : "Like post"}
               aria-pressed={liked}
-              className={`flex cursor-pointer items-center gap-2 transition ${liked
+              className={`flex  items-center gap-2 transition ${liked
                 ? "text-rose-500"
                 : "text-neutral-300 hover:text-rose-500"
                 } disabled:cursor-wait disabled:opacity-70`}
@@ -252,7 +261,7 @@ function FeedPostCard({ post }: { post: PostType }) {
               type="button"
               onClick={openComments}
               aria-label={`View ${commentCount} comments`}
-              className="flex cursor-pointer items-center gap-2 text-neutral-300 transition hover:text-white"
+              className="flex  items-center gap-2 text-neutral-300 transition hover:text-white"
             >
               <MessageCircle size={23} />
               <span className="text-sm font-medium">
@@ -264,7 +273,7 @@ function FeedPostCard({ post }: { post: PostType }) {
               type="button"
               onClick={() => void sharePost()}
               aria-label="Share post"
-              className="cursor-pointer text-neutral-300 transition hover:text-white"
+              className="text-neutral-300 transition hover:text-white"
             >
               <Share2 size={22} />
             </button>
@@ -272,15 +281,16 @@ function FeedPostCard({ post }: { post: PostType }) {
 
           <button
             type="button"
-            onClick={() => setSaved((value) => !value)}
-            aria-label={saved ? "Unsave post" : "Save post"}
-            aria-pressed={saved}
-            className="cursor-pointer text-neutral-300 transition hover:text-white"
+            onClick={() => void handleSave()}
+            disabled={isSaving}
+            className="cursor-pointer disabled:cursor-not-allowed"
+            aria-label={saved ? "Unsave reel" : "Save reel"}
           >
-            <Bookmark
-              size={22}
-              fill={saved ? "currentColor" : "none"}
-            />
+            {saved ? (
+              <BookmarkCheck className="h-5 w-5 fill-current" />
+            ) : (
+              <Bookmark className="h-5 w-5" />
+            )}
           </button>
         </div>
 

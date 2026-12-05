@@ -435,7 +435,7 @@ export default function UserPage() {
                       disabled={isSaving || isUploading}
                       aria-label="Upload profile picture"
                       title="Change profile picture"
-                      className="absolute bottom-0 right-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-neutral-950 bg-primary text-white shadow-md transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+                      className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-neutral-950 bg-primary text-white shadow-md transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
                     >
                       {isUploading ? (
                         <LoaderCircle

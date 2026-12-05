@@ -9,12 +9,12 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, Check, Clock3, X,Trash2 } from "lucide-react";
-import {  useNotifications } from "@/app/hooks/useNotifications";
+import { Bell, Check, Clock3, X, Trash2 } from "lucide-react";
+import { useNotifications } from "@/app/hooks/useNotifications";
 import { NotificationType } from "@/types/notification";
 import { formatDate } from "@/backend/lib/post-card-utils";
 
-type Tab = "all" | "unread";
+type Tab = "unread" | "all";
 
 export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,21 +24,21 @@ export default function NotificationBell() {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-const handleDeleteNotification = async (
-  notificationId: string
-) => {
-  if (deletingId) return;
+  const handleDeleteNotification = async (
+    notificationId: string
+  ) => {
+    if (deletingId) return;
 
-  setDeletingId(notificationId);
+    setDeletingId(notificationId);
 
-  try {
-    await deleteNotification(notificationId);
-  } catch (error) {
-    console.error("Failed to delete notification:", error);
-  } finally {
-    setDeletingId(null);
-  }
-};
+    try {
+      await deleteNotification(notificationId);
+    } catch (error) {
+      console.error("Failed to delete notification:", error);
+    } finally {
+      setDeletingId(null);
+    }
+  };
   const {
     notifications,
     unreadCount,
@@ -47,22 +47,28 @@ const handleDeleteNotification = async (
     hasMore,
     loadMore,
     error,
-    markAsRead,
+    markAllAsRead,
     deleteNotification
   } = useNotifications();
+
+
+
+  const handleBellClick = () => {
+    setIsOpen(true);
+
+    void markAllAsRead().catch((error) => {
+      console.error("Failed to mark all notifications as read:", error);
+    });
+  };
 
   const closeDrawer = useCallback(() => {
     setIsOpen(false);
   }, []);
-  const handleNotificationClick = async (
-  notification: NotificationType
-) => {
-  if (!notification.read) {
-    await markAsRead(notification._id);
-  }
 
-  closeDrawer();
-};
+
+  const handleNotificationClick = () => {
+    closeDrawer();
+  };
 
   // Lock background scrolling while the drawer is open.
   useEffect(() => {
@@ -132,14 +138,14 @@ const handleDeleteNotification = async (
       {/* Bell */}
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={handleBellClick}
         aria-label={`Open notifications, ${unreadCount} unread`}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         className="relative flex h-10 w-10 shrink-0 items-center
           justify-center rounded-full text-gray-700 transition
           hover:bg-gray-100 dark:text-gray-200
-          dark:hover:bg-white/10 cursor-pointer"
+          dark:hover:bg-white/10 "
       >
         <Bell size={22} strokeWidth={1.8} />
 
@@ -223,11 +229,10 @@ const handleDeleteNotification = async (
               <button
                 type="button"
                 onClick={() => setActiveTab("all")}
-                className={`relative py-3 text-sm font-medium transition ${
-                  activeTab === "all"
+                className={`relative py-3 text-sm font-medium transition ${activeTab === "all"
                     ? "text-blue-600 dark:text-blue-400"
                     : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 All
 
@@ -243,10 +248,9 @@ const handleDeleteNotification = async (
                 type="button"
                 onClick={() => setActiveTab("unread")}
                 className={`relative flex items-center gap-2 py-3
-                  text-sm font-medium transition ${
-                    activeTab === "unread"
-                      ? "text-blue-600 dark:text-blue-400"
-                      : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                  text-sm font-medium transition ${activeTab === "unread"
+                    ? "text-blue-600 dark:text-blue-400"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                   }`}
               >
                 Unread
@@ -343,89 +347,88 @@ const handleDeleteNotification = async (
                 </div>
               ) : (
                 <div className="py-2">
-                  
-{visibleNotifications.map((notification: NotificationType) => (
-  <div
-    key={notification._id}
-    className="group flex items-center gap-1 transition
+
+                  {visibleNotifications.map((notification: NotificationType) => (
+                    <div
+                      key={notification._id}
+                      className="group flex items-center gap-1 transition
       hover:bg-gray-50 dark:hover:bg-white/4"
-  >
-  
-<Link
-  href={
-    notification.type === "follow"
-      ? `/profile/${notification.actor.username}`
-      : notification.post
-        ? notification.type === "comment" && notification.comment
-          ? `/profile?post=${notification.post}`
-          : `/profile?post=${notification.post}`
-        : `/profile/${notification.actor.username}`
-  }
-  onClick={() => {
-    void handleNotificationClick(notification);
-  }}
-  className={`flex min-w-0 flex-1 gap-3 px-5 py-4 sm:px-6 ${
-    !notification.read
-      ? "bg-blue-50/70 dark:bg-blue-500/[0.07]"
-      : ""
-  }`}
->
-  {notification.actor.imageUrl ? (
-    <Image
-      src={notification.actor.imageUrl}
-      alt={notification.actor.username}
-      width={44}
-      height={44}
-      unoptimized
-      className="h-11 w-11 shrink-0 rounded-full border border-gray-100 object-cover dark:border-white/10"
-    />
-  ) : (
-    <div
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
-    >
-      {notification.actor.username.slice(0, 1).toUpperCase()}
-    </div>
-  )}
+                    >
 
-  <div className="min-w-0 flex-1 pt-0.5">
-    <p className="text-[13px] leading-5 text-gray-700 dark:text-gray-200">
-      <span className="font-semibold text-gray-900 dark:text-white">
-        {notification.actor.username}
-      </span>{" "}
+                      <Link
+                        href={
+                          notification.type === "follow"
+                            ? `/profile/${notification.actor.username}`
+                            : notification.post
+                              ? notification.type === "comment" && notification.comment
+                                ? `/profile?post=${notification.post}`
+                                : `/profile?post=${notification.post}`
+                              : `/profile/${notification.actor.username}`
+                        }
+                        onClick={() => {
+                          void handleNotificationClick();
+                        }}
+                        className={`flex min-w-0 flex-1 gap-3 px-5 py-4 sm:px-6 ${!notification.read
+                            ? "bg-blue-50/70 dark:bg-blue-500/[0.07]"
+                            : ""
+                          }`}
+                      >
+                        {notification.actor.imageUrl ? (
+                          <Image
+                            src={notification.actor.imageUrl}
+                            alt={notification.actor.username}
+                            width={44}
+                            height={44}
+                            unoptimized
+                            className="h-11 w-11 shrink-0 rounded-full border border-gray-100 object-cover dark:border-white/10"
+                          />
+                        ) : (
+                          <div
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
+                          >
+                            {notification.actor.username.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
 
-      {notification.type === "follow"
-        ? "started following you."
-        : notification.type === "like"
-          ? "liked your post."
-          : notification.type === "comment"
-            ? "commented on your post."
-            : "interacted with you."}
-    </p>
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          <p className="text-[13px] leading-5 text-gray-700 dark:text-gray-200">
+                            <span className="font-semibold text-gray-900 dark:text-white">
+                              {notification.actor.username}
+                            </span>{" "}
 
-    <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-      <Clock3 size={12} />
-      {formatDate(notification.createdAt)}
-    </p>
-  </div>
+                            {notification.type === "follow"
+                              ? "started following you."
+                              : notification.type === "like"
+                                ? "liked your post."
+                                : notification.type === "comment"
+                                  ? "commented on your post."
+                                  : "interacted with you."}
+                          </p>
 
-  {!notification.read && (
-    <span
-      aria-label="Unread"
-      className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600"
-    />
-  )}
-</Link>
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                            <Clock3 size={12} />
+                            {formatDate(notification.createdAt)}
+                          </p>
+                        </div>
+
+                        {!notification.read && (
+                          <span
+                            aria-label="Unread"
+                            className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600"
+                          />
+                        )}
+                      </Link>
 
 
-    <button
-      type="button"
-      aria-label={`Delete notification from ${notification.actor.username}`}
-      title="Delete notification"
-      disabled={deletingId !== null}
-      onClick={() => {
-        void handleDeleteNotification(notification._id);
-      }}
-      className="mr-3 flex h-9 w-9 shrink-0 items-center
+                      <button
+                        type="button"
+                        aria-label={`Delete notification from ${notification.actor.username}`}
+                        title="Delete notification"
+                        disabled={deletingId !== null}
+                        onClick={() => {
+                          void handleDeleteNotification(notification._id);
+                        }}
+                        className="mr-3 flex h-9 w-9 shrink-0 items-center
         justify-center rounded-full text-gray-400
         opacity-100 transition
         hover:bg-red-50 hover:text-red-600
@@ -433,18 +436,18 @@ const handleDeleteNotification = async (
         disabled:cursor-not-allowed disabled:opacity-40
         sm:mr-4 sm:opacity-0 sm:group-hover:opacity-100
         sm:focus-visible:opacity-100"
-    >
-      {deletingId === notification._id ? (
-        <span
-          className="h-4 w-4 animate-spin rounded-full
+                      >
+                        {deletingId === notification._id ? (
+                          <span
+                            className="h-4 w-4 animate-spin rounded-full
             border-2 border-current border-t-transparent"
-        />
-      ) : (
-        <Trash2 size={17} />
-      )}
-    </button>
-  </div>
-))}
+                          />
+                        ) : (
+                          <Trash2 size={17} />
+                        )}
+                      </button>
+                    </div>
+                  ))}
 
                 </div>
               )}

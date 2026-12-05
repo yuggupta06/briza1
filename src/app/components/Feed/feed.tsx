@@ -6,17 +6,12 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import useSWRInfinite from "swr/infinite";
 
 import Loading from "@/app/components/Loading/loading";
-import type { PostType } from "@/types/post";
 
 import PostCard from "../PostCard/post-card";
-
-type FeedResponse = {
-  success: boolean;
-  posts: PostType[];
-  nextCursor: string | null;
-  hasMore: boolean;
-  error?: string;
-};
+import {
+  getFeedKey,
+  type FeedResponse,
+} from "@/backend/lib/swr/feed-key";
 
 
 
@@ -29,28 +24,7 @@ export default function ImagesFeed() {
   const loaderRef = useRef<HTMLDivElement>(null);
 
   // SWR creates a key for each cursor-based page.
-  const getKey = useCallback(
-    (pageIndex: number, previousPageData: FeedResponse | null) => {
-      // Stop requesting pages when the previous page was the last one.
-      if (
-        previousPageData &&
-        (!previousPageData.hasMore || !previousPageData.nextCursor)
-      ) {
-        return null;
-      }
-
-      // First page.
-      if (pageIndex === 0) {
-        return "/api/feed";
-      }
-
-      // Subsequent pages use the previous response's cursor.
-      return `/api/feed?cursor=${encodeURIComponent(
-        previousPageData!.nextCursor!
-      )}`;
-    },
-    []
-  );
+  
 
   const {
     data: pages,
@@ -60,7 +34,7 @@ export default function ImagesFeed() {
     size,
     setSize,
     mutate: mutateFeed,
-  } = useSWRInfinite<FeedResponse>(getKey, fetchFeedPage, {
+  } = useSWRInfinite<FeedResponse>(getFeedKey, fetchFeedPage, {
     initialSize: 1,
     persistSize: true,
 

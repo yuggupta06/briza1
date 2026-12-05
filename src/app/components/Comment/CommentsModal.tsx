@@ -598,7 +598,7 @@ function CommentThreadComponent({
             <button
               type="button"
               onClick={() => handleReply(item)}
-              className="text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer"
+              className="text-xs font-semibold text-neutral-400 hover:text-white "
             >
               Reply
             </button>
@@ -607,7 +607,7 @@ function CommentThreadComponent({
               type="button"
               onClick={handleViewReplies}
               aria-expanded={expanded}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 "
             >
               <ChevronDown
                 size={14}

@@ -98,6 +98,7 @@ function ProfileCanvasContent({
   const [posts, setPostsSnapshot] = useState<PostType[]>([]);
   const [likedPosts, setLikedPostsSnapshot] = useState<PostType[]>([]);
 
+
   const [selectedPost, setSelectedPost] =
     useState<PostType | null>(null);
 
@@ -130,6 +131,13 @@ function ProfileCanvasContent({
     },
     []
   );
+  
+const setSavedReels = useCallback(
+  (updater: SetStateAction<PostType[]>) => {
+    postSettersRef.current?.setSavedReels(updater);
+  },
+  []
+);
 
   const handlePostSettersReady = useCallback(
     (setters: ProfilePostsSetters | null) => {
@@ -269,8 +277,15 @@ function ProfileCanvasContent({
           ? { ...previous, ...counts }
           : previous
       );
+      setSavedReels((previous) =>
+  previous.map((post) =>
+    post._id === changedPostId
+      ? { ...post, ...counts }
+      : post
+  )
+);
     },
-    [setPosts, setLikedPosts]
+    [setPosts, setLikedPosts, setSavedReels]
   );
 
   // ---------------------------------------
@@ -638,7 +653,7 @@ function ProfileCanvasContent({
                   <button
                     type="button"
                     onClick={onEditProfile}
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container-high px-4 text-sm font-medium transition hover:bg-surface-container-highest cursor-pointer"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container-high px-4 text-sm font-medium transition hover:bg-surface-container-highest"
                   >
                     Edit Profile
                   </button>
@@ -655,7 +670,7 @@ function ProfileCanvasContent({
                       type="button"
                       onClick={handleMessage}
                       disabled={isStartingConversation}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container-high px-4 text-sm font-medium transition hover:bg-surface-container-highest disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container-high px-4 text-sm font-medium transition hover:bg-surface-container-highest disabled:cursor-not-allowed disabled:opacity-60 "
                     >
                       {isStartingConversation ? (
                         <LoaderCircle size={16} className="animate-spin" />
@@ -672,7 +687,7 @@ function ProfileCanvasContent({
                   type="button"
                   aria-label="Share profile"
                   onClick={() => void copyProfileLink()}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-high transition hover:bg-surface-container-highest cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-high transition hover:bg-surface-container-highest"
                 >
                   <Share2 size={17} />
                 </button>
@@ -685,7 +700,7 @@ function ProfileCanvasContent({
                     onClick={() =>
                       setMenuOpen((previous) => !previous)
                     }
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-high transition hover:bg-surface-container-highest cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container-high transition hover:bg-surface-container-highest "
                   >
                     <MoreHorizontal size={19} />
                   </button>
@@ -775,7 +790,7 @@ function ProfileCanvasContent({
               type="button"
               onClick={() => setTab(id)}
               aria-current={tab === id ? "page" : undefined}
-              className={`relative flex min-h-14 items-center gap-2 px-1 text-xs font-semibold tracking-wide transition sm:min-h-16 cursor-pointer ${tab === id
+              className={`relative flex min-h-14 items-center gap-2 px-1 text-xs font-semibold tracking-wide transition sm:min-h-16  ${tab === id
                   ? "text-on-surface"
                   : "text-outline hover:text-on-surface"
                 }`}
@@ -793,32 +808,16 @@ function ProfileCanvasContent({
             </button>
           ))}
         </nav>
-
-        {/* Saved tab or paginated posts */}
-        {tab === "saved" ? (
-          <div className="mx-auto flex max-w-sm flex-col items-center gap-4 px-5 py-20 text-center">
-            <Bookmark size={35} className="text-outline" />
-
-            <h2 className="text-xl font-semibold">
-              Saved posts
-            </h2>
-
-            <p className="text-sm leading-relaxed text-outline">
-              Connect your saved-posts API to display your saved posts here.
-            </p>
-          </div>
-        ) : (
-          <ProfilePosts
-            key={user._id}
-            user={user}
-            isOwner={isOwner}
-            tab={tab}
-            onPostsChange={handlePostsChange}
-            onLikedPostsChange={handleLikedPostsChange}
-            onSettersReady={handlePostSettersReady}
-            onOpenPost={openPost}
-          />
-        )}
+        <ProfilePosts
+  key={user._id}
+  user={user}
+  isOwner={isOwner}
+  tab={tab}
+  onPostsChange={handlePostsChange}
+  onLikedPostsChange={handleLikedPostsChange}
+  onSettersReady={handlePostSettersReady}
+  onOpenPost={openPost}
+/>
       </main>
 
       {/* Post details modal */}
@@ -940,7 +939,7 @@ function ProfileCanvasContent({
                     type="button"
                     onClick={() => void sharePost()}
                     aria-label="Share post"
-                    className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-container-high cursor-pointer"
+                    className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-container-high"
                   >
                     <Share2 size={17} />
                   </button>
@@ -955,7 +954,7 @@ function ProfileCanvasContent({
                         }
                         aria-label="Delete post"
                         title="Delete post"
-                        className="mr-1 flex h-9 w-9 items-center justify-center rounded-full text-red-500 hover:bg-red-500/10 disabled:opacity-50 cursor-pointer"
+                        className="mr-1 flex h-9 w-9 items-center justify-center rounded-full text-red-500 hover:bg-red-500/10 disabled:opacity-50"
                       >
                         {isDeletingPost ? (
                           <LoaderCircle
@@ -991,7 +990,7 @@ function ProfileCanvasContent({
                       disabled={isLiking}
                       aria-label={liked ? "Unlike post" : "Like post"}
                       aria-pressed={liked}
-                      className={`flex items-center gap-2 text-sm transition disabled:opacity-50 cursor-pointer ${liked
+                      className={`flex items-center gap-2 text-sm transition disabled:opacity-50 ${liked
                           ? "text-rose-500"
                           : "text-on-surface hover:text-rose-500"
                         }`}
@@ -1010,7 +1009,7 @@ function ProfileCanvasContent({
                       type="button"
                       onClick={openComments}
                       aria-label="Open comments"
-                      className="flex items-center gap-2 text-sm transition hover:text-primary cursor-pointer"
+                      className="flex items-center gap-2 text-sm transition hover:text-primary"
                     >
                       <MessageCircle size={21} />
 
@@ -1023,7 +1022,7 @@ function ProfileCanvasContent({
                       type="button"
                       aria-label="Share post"
                       onClick={() => void sharePost()}
-                      className="ml-auto flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-container-high cursor-pointer"
+                      className="ml-auto flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-container-high"
                     >
                       <Send size={19} />
                     </button>
@@ -1046,7 +1045,7 @@ function ProfileCanvasContent({
               type="button"
               aria-label="Close post"
               onClick={closePost}
-              className="absolute left-3 top-3 z-30 hidden h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 md:flex cursor-pointer"
+              className="absolute left-3 top-3 z-30 hidden h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 md:flex"
             >
               <X size={19} />
             </button>

@@ -29,3 +29,20 @@ export type CommentWithAuthor = Omit<
     username: string;
   } | null;
 };
+
+
+// Backend API response types for comments.
+
+export interface CommentsResponse {
+  success: boolean;
+  message?: string;
+  comments: unknown[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
+export interface CreateCommentResponse {
+  success: boolean;
+  message?: string;
+  comment: unknown;
+}

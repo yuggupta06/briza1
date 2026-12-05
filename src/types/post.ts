@@ -7,11 +7,12 @@ export type PostType = {
   };
   postUrl: string;
   postType: "image" | "video" | "text";
-  isLiked: boolean;
+  isLiked?: boolean;
   caption: string;
   createdAt: string;
   likesCount: number;
   commentsCount: number;
+  isSaved?: boolean
 };
 
 export type PostCardVariant = "feed" | "profile";

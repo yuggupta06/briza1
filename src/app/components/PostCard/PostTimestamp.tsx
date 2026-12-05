@@ -86,7 +86,7 @@ export default function PostTimestamp({
         onClick={handleClick}
         aria-label={`Post uploaded on ${fullDate} at ${fullTime}`}
         aria-expanded={isOpen}
-        className="cursor-pointer text-left text-xs text-outline transition-colors hover:text-on-surface"
+        className="text-left text-xs text-outline transition-colors hover:text-on-surface"
       >
         {displayText}
       </button>

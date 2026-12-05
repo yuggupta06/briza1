@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { Connect } from "@/backend/lib/dbConnect";
 import Like from "@/backend/models/like";
+import SavedPost from "@/backend/models/savedPost";
 import Post from "@/backend/models/post";
 import "@/backend/models/user";
 
@@ -61,27 +62,42 @@ export const GET = withErrorHandler(async (req: NextRequest) => {
   const hasMore = fetchedPosts.length > PAGE_SIZE;
   const page = fetchedPosts.slice(0, PAGE_SIZE);
 
-  // Find which posts the current user has liked.
   const postIds = page.map((post) => post._id);
   const currentUserObjectId = new mongoose.Types.ObjectId(userId);
 
-  const userLikes = postIds.length
-    ? await Like.find({
-      post: { $in: postIds },
-      author: currentUserObjectId,
-    })
-      .select("post")
-      .lean()
-    : [];
+  // Fetch likes and saved posts in parallel.
+  const [userLikes, userSavedPosts] = postIds.length
+    ? await Promise.all([
+        Like.find({
+          post: { $in: postIds },
+          author: currentUserObjectId,
+        })
+          .select("post")
+          .lean(),
 
+        SavedPost.find({
+          post: { $in: postIds },
+          user: currentUserObjectId,
+        })
+          .select("post")
+          .lean(),
+      ])
+    : [[], []];
+
+  // Build lookup sets.
   const likedPostIds = new Set(
-    userLikes.map((like) => like.post.toString())
+    userLikes.map((like) => String(like.post))
   );
 
-  // Add a user-specific isLiked property to every post.
+  const savedPostIds = new Set(
+    userSavedPosts.map((saved) => String(saved.post))
+  );
+
+  // Add user-specific interaction states to every post.
   const posts = page.map((post) => ({
     ...post,
     isLiked: likedPostIds.has(String(post._id)),
+    isSaved: savedPostIds.has(String(post._id)),
   }));
 
   return NextResponse.json(

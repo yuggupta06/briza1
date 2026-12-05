@@ -4,9 +4,8 @@
 import { useRealtimeEvent } from "@/app/hooks/useRealtimeEvent";
 import { NotificationType } from "@/types/notification";
 import axios from "axios";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import useSWRInfinite from "swr/infinite";
-
 
 type NotificationEvent = {
   notification: NotificationType;
@@ -23,6 +22,7 @@ type NotificationsPage = {
 };
 
 const API_URL = "/api/notifications/fetch-notifications";
+const MARK_ALL_READ_URL = "/api/notifications/mark-read";
 
 const fetcher = async (
   url: string
@@ -32,6 +32,8 @@ const fetcher = async (
 };
 
 export function useNotifications() {
+  const markAllReadPromise = useRef<Promise<void> | null>(null);
+
   const getKey = useCallback(
     (
       pageIndex: number,
@@ -66,11 +68,11 @@ export function useNotifications() {
     mutate,
   } = useSWRInfinite<NotificationsPage>(getKey, fetcher, {
     revalidateOnFocus: false,
-  revalidateOnReconnect: false,
-  revalidateIfStale: true,
-  revalidateOnMount: true,
-  revalidateFirstPage: true,
-  persistSize: true,
+    revalidateOnReconnect: false,
+    revalidateIfStale: true,
+    revalidateOnMount: true,
+    revalidateFirstPage: true,
+    persistSize: true,
   });
 
   // Receive new notifications through the shared realtime provider.
@@ -83,7 +85,6 @@ export function useNotifications() {
         (pages) => {
           if (!pages?.length) return pages;
 
-          // Prevent duplicates across every loaded page.
           const alreadyExists = pages.some((page) =>
             page.notifications.some(
               (item) => item._id === notification._id
@@ -130,57 +131,57 @@ export function useNotifications() {
     ).values()
   );
 
-  // Mark a notification as read.
-  const markAsRead = useCallback(
-    async (notificationId: string) => {
-      const previousPages = data;
+  // Mark ALL unread notifications as read.
+  
+const markAllAsRead = useCallback(() => {
+  if (markAllReadPromise.current) {
+    return markAllReadPromise.current;
+  }
 
-      if (!previousPages) return;
+  const previousPages = data;
 
-      const notification = previousPages
-        .flatMap((page) => page.notifications)
-        .find((item) => item._id === notificationId);
-
-      if (!notification || notification.read) return;
-
-      // Optimistically update the cache.
+  const request = (async () => {
+    try {
+      // Optimistically mark all loaded notifications as read.
       await mutate(
         (pages) => {
-          if (!pages) return pages;
+          if (!pages?.length) return pages;
 
           return pages.map((page, index) => ({
             ...page,
-            notifications: page.notifications.map((item) =>
-              item._id === notificationId
-                ? { ...item, read: true }
-                : item
+            notifications: page.notifications.map(
+              (notification) => ({
+                ...notification,
+                read: true,
+              })
             ),
-
-            // unreadCount is maintained on the first page.
-            unreadCount:
-              index === 0
-                ? Math.max(0, page.unreadCount - 1)
-                : page.unreadCount,
+            unreadCount: index === 0 ? 0 : page.unreadCount,
           }));
         },
         { revalidate: false }
       );
 
-      try {
-        await axios.patch("/api/notifications/mark-read", {
-          notificationId,
-        });
-      } catch (error) {
-        // Roll back if the server request fails.
-        await mutate(previousPages, {
-          revalidate: false,
-        });
+      // Update every unread notification in the database.
+      await axios.patch(MARK_ALL_READ_URL);
 
-        throw error;
-      }
-    },
-    [data, mutate]
-  );
+    } catch (error) {
+      // Roll back if the operation fails.
+      await mutate(previousPages, {
+        revalidate: false,
+      });
+
+      throw error;
+
+    } finally {
+      markAllReadPromise.current = null;
+    }
+  })();
+
+  markAllReadPromise.current = request;
+
+  return request;
+}, [data, mutate]);
+
 
   // Delete a notification.
   const deleteNotification = useCallback(
@@ -195,7 +196,6 @@ export function useNotifications() {
 
       if (!notification) return;
 
-      // Optimistically remove the notification.
       await mutate(
         (pages) => {
           if (!pages) return pages;
@@ -222,7 +222,6 @@ export function useNotifications() {
           }
         );
       } catch (error) {
-        // Restore the previous cache if deletion fails.
         await mutate(previousPages, {
           revalidate: false,
         });
@@ -262,7 +261,7 @@ export function useNotifications() {
     isLoadingMore,
     error,
     mutate,
-    markAsRead,
+    markAllAsRead,
     deleteNotification,
   };
 }

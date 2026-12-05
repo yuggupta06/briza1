@@ -219,7 +219,7 @@ export default function PostActionMenu({
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           aria-label="Post actions"
-          className="group rounded-full p-2 transition-colors hover:bg-neutral-800 cursor-pointer"
+          className="group rounded-full p-2 transition-colors hover:bg-neutral-800 "
         >
           <MoreHorizontal
             size={20}
@@ -266,7 +266,7 @@ export default function PostActionMenu({
             type="button"
             aria-label="Close post options"
             onClick={closeMenu}
-            className="absolute inset-0 h-full w-full cursor-pointer
+            className="absolute inset-0 h-full w-full 
               animate-in fade-in duration-200 bg-black/65 backdrop-blur-[3px]"
           />
 
@@ -294,7 +294,7 @@ export default function PostActionMenu({
                 type="button"
                 onClick={closeMenu}
                 aria-label="Close menu"
-                className="flex h-10 w-10 cursor-pointer items-center
+                className="flex h-10 w-10  items-center
                   justify-center rounded-full text-neutral-400
                   transition hover:bg-neutral-800 hover:text-white
                   active:scale-90"
@@ -348,7 +348,7 @@ export default function PostActionMenu({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="flex-1 cursor-pointer rounded-xl border
+                className="flex-1  rounded-xl border
                   border-neutral-700 px-4 py-3 text-sm font-medium
                   transition hover:bg-neutral-800 active:scale-[0.98]"
               >
@@ -358,7 +358,7 @@ export default function PostActionMenu({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex-1 cursor-pointer rounded-xl bg-rose-600
+                className="flex-1  rounded-xl bg-rose-600
                   px-4 py-3 text-sm font-semibold text-white
                   transition hover:bg-rose-500 active:scale-[0.98]"
               >
@@ -403,7 +403,7 @@ function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className={`group flex min-h-11 w-full cursor-pointer
+      className={`group flex min-h-11 w-full 
         items-center gap-3 rounded-xl px-3 py-3 text-left text-sm
         font-medium transition-all duration-150
         hover:translate-x-0.5 active:scale-[0.98]

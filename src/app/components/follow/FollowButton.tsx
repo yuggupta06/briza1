@@ -129,7 +129,7 @@ export default function FollowButton({
         onClick={handleClick}
         disabled={isPending}
         aria-pressed={isFollowing}
-        className={`rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 disabled:opacity-60 cursor-pointer ${
+        className={`rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 disabled:opacity-60  ${
           isFollowing
             ? "border border-neutral-300 bg-transparent text-current"
             : "bg-black text-white dark:bg-white dark:text-black"

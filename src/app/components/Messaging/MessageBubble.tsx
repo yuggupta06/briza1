@@ -452,7 +452,7 @@ function MessageBubble({
                 onClick={handleMenuClick}
                 aria-label="Message options"
                 title="Message options"
-                className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-surface text-on-surface transition-opacity hover:bg-surface-container ${isMenuOpen
+                className={`flex h-7 w-7  items-center justify-center rounded-md bg-surface text-on-surface transition-opacity hover:bg-surface-container ${isMenuOpen
                     ? "opacity-100"
                     : "opacity-0 group-hover:opacity-100"
                   }`}

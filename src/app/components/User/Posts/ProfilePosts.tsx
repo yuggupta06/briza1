@@ -5,6 +5,7 @@ import axios from "axios";
 import { useCallback, useEffect, useMemo } from "react";
 import { SWRConfig } from "swr";
 import {
+  Bookmark,
   Camera,
   ChevronDown,
   Heart,
@@ -27,6 +28,7 @@ export type ProfileTab = "posts" | "saved" | "liked";
 export interface ProfilePostsSetters {
   setPosts: (updater: SetStateAction<PostType[]>) => void;
   setLikedPosts: (updater: SetStateAction<PostType[]>) => void;
+  setSavedReels: (updater: SetStateAction<PostType[]>) => void;
 }
 
 interface ProfilePostsProps {
@@ -103,7 +105,7 @@ function ProfilePostsContent({
     async (
       cursor: string | null
     ): Promise<PaginatedResponse<PostType>> => {
-      const { data } = await axios.get("/api/posts/liked", {
+      const { data } = await axios.get("/api/posts/liked/liked-posts", {
         params: cursor ? { cursor } : {},
         withCredentials: true,
       });
@@ -118,6 +120,31 @@ function ProfilePostsContent({
     },
     []
   );
+
+
+  // ---------------------------------------
+// Saved reels fetcher
+// ---------------------------------------
+
+const fetchSavedReelsPage = useCallback(
+  async (
+    cursor: string | null
+  ): Promise<PaginatedResponse<PostType>> => {
+    const { data } = await axios.get("/api/posts/saved/saved-posts", {
+      params: cursor ? { cursor } : {},
+      withCredentials: true,
+    });
+
+    return {
+      success: data.success,
+      items: data.posts ?? [],
+      pagination: data.pagination,
+      error: data.error,
+      message: data.message,
+    };
+  },
+  []
+);
 
   // ---------------------------------------
   // Pagination hooks
@@ -138,6 +165,12 @@ function ProfilePostsContent({
     tab === "liked" && isOwner
   );
 
+  const savedPagination = usePaginatedData(
+  fetchSavedReelsPage,
+  getPostId,
+  `profile-saved-${user._id}`,
+  tab === "saved" && isOwner
+);
   const {
     items: posts,
     setItems: setPosts,
@@ -162,6 +195,19 @@ function ProfilePostsContent({
     loadMore: loadMoreLikedPosts,
   } = likedPagination;
 
+
+  const {
+  items: savedReels,
+  setItems: setSavedReels,
+  isLoading: isLoadingSavedReels,
+  isLoadingMore: isLoadingMoreSavedReels,
+  hasMore: hasMoreSavedReels,
+  nextCursor: nextSavedCursor,
+  error: savedError,
+  fetchFirstPage: fetchSavedReels,
+  loadMore: loadMoreSavedReels,
+} = savedPagination;
+
   // ---------------------------------------
   // Send current data to ProfileCanvas
   // ---------------------------------------
@@ -176,15 +222,21 @@ function ProfilePostsContent({
 
   // Give ProfileCanvas access to the SWR setters.
   useEffect(() => {
-    onSettersReady({
-      setPosts,
-      setLikedPosts,
-    });
+  onSettersReady({
+    setPosts,
+    setLikedPosts,
+    setSavedReels,
+  });
 
-    return () => {
-      onSettersReady(null);
-    };
-  }, [setPosts, setLikedPosts, onSettersReady]);
+  return () => {
+    onSettersReady(null);
+  };
+}, [
+  setPosts,
+  setLikedPosts,
+  setSavedReels,
+  onSettersReady,
+]);
 
   // ---------------------------------------
   // Synchronize author information
@@ -224,6 +276,22 @@ function ProfilePostsContent({
         )
       );
     }
+    if (savedReels.length > 0) {
+  setSavedReels((previousReels) =>
+    previousReels.map((reel) =>
+      reel.author._id === user._id
+        ? {
+            ...reel,
+            author: {
+              ...reel.author,
+              username: user.username,
+              imageUrl: user.imageUrl,
+            },
+          }
+        : reel
+    )
+  );
+}
   }, [
     user._id,
     user.username,
@@ -232,36 +300,70 @@ function ProfilePostsContent({
     likedPosts.length,
     setPosts,
     setLikedPosts,
+    savedReels.length,
+setSavedReels,
   ]);
 
   // ---------------------------------------
   // Derived values
   // ---------------------------------------
 
-  const visiblePosts = tab === "liked" ? likedPosts : posts;
 
-  const activeIsLoading =
-    tab === "liked" ? isLoadingLikedPosts : isLoading;
+const visiblePosts =
+  tab === "liked"
+    ? likedPosts
+    : tab === "saved"
+      ? savedReels
+      : posts;
 
-  const activeError =
-    tab === "liked" ? likedError : errorMessage;
+const activeIsLoading =
+  tab === "liked"
+    ? isLoadingLikedPosts
+    : tab === "saved"
+      ? isLoadingSavedReels
+      : isLoading;
 
-  const hasMore =
-    tab === "liked" ? hasMoreLikedPosts : hasMorePosts;
+const activeError =
+  tab === "liked"
+    ? likedError
+    : tab === "saved"
+      ? savedError
+      : errorMessage;
 
-  const isLoadingMore =
-    tab === "liked"
-      ? isLoadingMoreLikedPosts
+const hasMore =
+  tab === "liked"
+    ? hasMoreLikedPosts
+    : tab === "saved"
+      ? hasMoreSavedReels
+      : hasMorePosts;
+
+const isLoadingMore =
+  tab === "liked"
+    ? isLoadingMoreLikedPosts
+    : tab === "saved"
+      ? isLoadingMoreSavedReels
       : isLoadingMorePosts;
 
-  const nextCursor =
-    tab === "liked" ? nextLikedCursor : nextPostsCursor;
+const nextCursor =
+  tab === "liked"
+    ? nextLikedCursor
+    : tab === "saved"
+      ? nextSavedCursor
+      : nextPostsCursor;
 
-  const loadMore =
-    tab === "liked" ? loadMoreLikedPosts : loadMorePosts;
+const loadMore =
+  tab === "liked"
+    ? loadMoreLikedPosts
+    : tab === "saved"
+      ? loadMoreSavedReels
+      : loadMorePosts;
 
-  const retry =
-    tab === "liked" ? fetchLikedPosts : fetchPosts;
+const retry =
+  tab === "liked"
+    ? fetchLikedPosts
+    : tab === "saved"
+      ? fetchSavedReels
+      : fetchPosts;
 
   // ---------------------------------------
   // Loading state
@@ -323,6 +425,21 @@ function ProfilePostsContent({
         </div>
       );
     }
+     if (tab === "saved") {
+    return (
+      <div className="flex flex-col items-center gap-3 px-5 py-20 text-center">
+        <Bookmark size={34} className="text-outline" />
+
+        <h2 className="text-xl font-semibold">
+          No saved reels
+        </h2>
+
+        <p className="max-w-sm text-sm text-outline">
+          Reels you save will appear here so you can find them later.
+        </p>
+      </div>
+    );
+  }
 
     return (
       <div className="flex flex-col items-center gap-4 px-5 py-20 text-center">

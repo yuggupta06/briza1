@@ -798,7 +798,7 @@ function ChatWindow({
                             disabled={isCallDisabled}
                             aria-label="Start audio call"
                             title="Audio call"
-                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-10 w-10  items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             {isStartingCall ? (
                                 <Loader2 size={19} className="animate-spin" />
@@ -813,7 +813,7 @@ function ChatWindow({
                             disabled={isCallDisabled}
                             aria-label="Start video call"
                             title="Video call"
-                            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-10 w-10  items-center justify-center rounded-full text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <Video size={20} />
                         </button>
@@ -973,7 +973,7 @@ function ChatWindow({
                                 type="button"
                                 onClick={handleDeleteForMe}
                                 disabled={isDeleting}
-                                className="rounded-xl bg-surface-container px-4 py-3 text-sm font-medium disabled:opacity-50 cursor-pointer"
+                                className="rounded-xl bg-surface-container px-4 py-3 text-sm font-medium disabled:opacity-50 "
                             >
                                 {isDeleting ? "Deleting..." : "Delete for me"}
                             </button>
@@ -983,7 +983,7 @@ function ChatWindow({
                                     type="button"
                                     onClick={handleDeleteForEveryone}
                                     disabled={isDeleting}
-                                    className="rounded-xl bg-error px-4 py-3 text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
+                                    className="rounded-xl bg-error px-4 py-3 text-sm font-medium text-white disabled:opacity-50 "
                                 >
                                     {isDeleting
                                         ? "Deleting..."
@@ -1079,7 +1079,7 @@ function ChatWindow({
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isSending}
                             aria-label="Attach images or videos"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50 "
                         >
                             <ImagePlus size={20} />
                         </button>
@@ -1111,7 +1111,7 @@ function ChatWindow({
                                 isSending
                             }
                             aria-label="Send message"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 "
                         >
                             {isSending ? (
                                 <Loader2 size={19} className="animate-spin" />

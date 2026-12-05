@@ -482,7 +482,7 @@ export default function ActiveCall({
                 ? "Mute microphone"
                 : "Unmute microphone"
             }
-            className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 cursor-pointer ${isMicEnabled
+            className={`flex h-14 w-14 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16  ${isMicEnabled
                 ? "bg-neutral-800 hover:bg-neutral-700"
                 : "bg-white text-neutral-950 hover:bg-neutral-200"
               }`}
@@ -524,7 +524,7 @@ export default function ActiveCall({
               disabled={!localStream || isEnding || isSwitchingCamera}
               aria-label="Switch camera"
               title="Switch camera"
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-800 transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 cursor-pointer"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-800 transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40 sm:h-16 sm:w-16 "
             >
               <RefreshCw
                 size={22}
@@ -539,7 +539,7 @@ export default function ActiveCall({
             onClick={() => void handleEndCall()}
             disabled={isEnding}
             aria-label="End call"
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:h-16 sm:w-16 cursor-pointer"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:h-16 sm:w-16 "
           >
             <PhoneOff size={23} />
           </button>

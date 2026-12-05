@@ -281,7 +281,7 @@ const handleSharePost = async () => {
                 <button
                   type="button"
                   onClick={() => open()}
-                  className="group mt-7 flex min-h-12 w-full max-w-xs cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[#78e6c8] px-6 py-3.5 font-semibold text-[#0b0d12] shadow-[0_14px_40px_rgba(120,230,200,0.15)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#9af0d9] active:scale-[0.98] sm:w-auto sm:min-w-64"
+                  className="group mt-7 flex min-h-12 w-full max-w-xs items-center justify-center gap-3 rounded-2xl bg-[#78e6c8] px-6 py-3.5 font-semibold text-[#0b0d12] shadow-[0_14px_40px_rgba(120,230,200,0.15)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#9af0d9] active:scale-[0.98] sm:w-auto sm:min-w-64"
                 >
                   <span>Upload Content</span>
                   <ImagePlus className="h-5 w-5 transition-transform duration-300 group-hover:rotate-90" />
